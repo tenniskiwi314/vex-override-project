@@ -28,32 +28,47 @@ void scorePreload(int direction)
   //drives backward
   chassis.drive(-12);
   liftMotor.spinFor(reverse, rotdeg, degrees, false);
+  
 }
 
 // todo: write comments below
 // todo: complete scoring step
 bool scoreOneCup(int direction)
 {
-  chassis.turn(direction*35);
-  chassis.drive(20);
+  float angle;
+  //Asymmetric behavior between front & side
+  if (direction==1) angle=30;
+  else angle=-35;
+  chassis.turn(angle);
+  chassis.drive(18);
 
   int  time_int=0;
   while(time_int < 2000)
   {
-    chassis.driveWithVoltage(3, 3);
+    chassis.driveWithVoltage(2, 2);
     float gameObjectDistance = grabberSensor.objectDistance(inches);
-    if (gameObjectDistance < 5)
+    if (gameObjectDistance < 3)
     {
       chassis.driveWithVoltage(0, 0);
       grabberMotor.spinFor(reverse, 500, msec, 30, velocityUnits::pct);
       grabberMotor.stop(hold);
-      liftMotor.spinFor(forward, 400, degrees, 40, velocityUnits::pct);
-      return true;
+      liftMotor.spinFor(forward, 350, degrees, 40, velocityUnits::pct);
+      break;
     }
     wait(10, msec);
     time_int=time_int+10;
   }
-  return false;
+  chassis.setHeading(0);
+  //Asymmetric behavior between front & side
+  if (direction==1) angle = 130;
+  else angle = -140;
+  chassis.turn(angle, 8); 
+  chassis.drive(19, 5);
+  grabberMotor.spinFor(forward, 500, msec);
+  grabberMotor.stop(coast);
+  liftMotor.spinFor(reverse, 200, degrees, false);
+  chassis.drive(-12);
+  return true;
 }
 
 // ----------------------------------------------------------------------------
@@ -63,10 +78,12 @@ bool scoreOneCup(int direction)
 // todo: further fine tune the parameter to make the auton more reliable
 void front_auton(){
   scorePreload(1);
+  scoreOneCup(1);
 }
 
 void side_auton(){
   scorePreload(-1);
+  scoreOneCup(-1);
 }
 
 // The names of the autonomous routines to be displayed in the menu.

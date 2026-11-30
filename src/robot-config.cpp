@@ -353,8 +353,6 @@ void quickTestCode()
   scorePreload(1);
   scoreOneCup(1);
 
-
-
   double t2 = Brain.Timer.time(sec);
   char timeMsg[30];
   sprintf(timeMsg, "run  time: %.1f", t2-t1);
