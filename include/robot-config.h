@@ -90,7 +90,7 @@ const int INERTIAL_PORT = 14;
 const int INERTIAL_SCALE = 360;
 
 const int GRABBER_PORT = -11;
-const int GRABBER_SENSOR_PORT = UNUSED_PORT;
+const int GRABBER_SENSOR_PORT = 12;
 
 const int LIFT_PORT1 = 19;
 const int LIFT_PORT2 = UNUSED_PORT;

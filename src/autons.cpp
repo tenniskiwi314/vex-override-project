@@ -6,11 +6,10 @@
 // direction: 1=front, -1=side
 void scorePreload(int direction)
 {
-  float rotdeg = 200.; 
   chassis.setHeading(0);
+  float rotdeg = 200.; 
   //clamp onto the preload
-  grabberMotor.setVelocity(40, percent);
-  grabberMotor.spinFor(reverse, 400, msec);
+  grabberMotor.spinFor(reverse, 400, msec, 40, velocityUnits::pct);
   grabberMotor.stop(hold);
   //lifts the preload off of the ground
   liftMotor.setVelocity(50, percent);
@@ -19,55 +18,61 @@ void scorePreload(int direction)
   rollerMotor.setVelocity(40, percent);
   rollerMotor.spinFor(1.5, sec);
   //drives forward by one square and then turn
-  chassis.drive(16, 8);
+  chassis.drive(15, 8);
   chassis.turn(direction * 90, 8);
-  chassis.drive(16, 8);
+  chassis.drive(15, 6);
   //releases the preload
-  grabberMotor.spinFor(forward, 500, msec);
+  grabberMotor.spinFor(forward, 500, msec, 40, velocityUnits::pct);
   grabberMotor.stop(hold);
   //drives backward
   chassis.drive(-12);
   liftMotor.spinFor(reverse, rotdeg, degrees, false);
-  
 }
 
 // todo: write comments below
 // todo: complete scoring step
 bool scoreOneCup(int direction)
 {
-  float angle;
-  //Asymmetric behavior between front & side
-  if (direction==1) angle=30;
-  else angle=-35;
-  chassis.turn(angle);
-  chassis.drive(18);
+  if (direction == -1) chassis.turn(-33,8);
+  else chassis.turn(35,8);
+  chassis.drive(18);  
+  return true; // pause here to verify the angle and distance is correct.
 
   int  time_int=0;
   while(time_int < 2000)
   {
-    chassis.driveWithVoltage(2, 2);
+    chassis.driveWithVoltage(2.5, 2.5);
     float gameObjectDistance = grabberSensor.objectDistance(inches);
-    if (gameObjectDistance < 3)
+    if (gameObjectDistance < 4.5)
     {
       chassis.driveWithVoltage(0, 0);
       grabberMotor.spinFor(reverse, 500, msec, 30, velocityUnits::pct);
       grabberMotor.stop(hold);
-      liftMotor.spinFor(forward, 350, degrees, 40, velocityUnits::pct);
+      liftMotor.spinFor(forward, 400, degrees, 40, velocityUnits::pct, false);
+      wait(200, msec);
       break;
     }
     wait(10, msec);
     time_int=time_int+10;
   }
-  chassis.setHeading(0);
-  //Asymmetric behavior between front & side
-  if (direction==1) angle = 130;
-  else angle = -140;
-  chassis.turn(angle, 8); 
-  chassis.drive(19, 5);
-  grabberMotor.spinFor(forward, 500, msec);
+
+  if (time_int >= 2000)
+  {
+    return false;  // failed to detect the cup, return false
+  }
+
+  if (direction == -1) chassis.turn(-172, 8); 
+  else chassis.turn(170, 8);
+  return true;  //pause here to verify the angle and distance is correct.
+
+  chassis.drive(18, 6);
+  liftMotor.spinFor(reverse,150, degrees, 40, velocityUnits::pct);
+  liftMotor.stop(coast);
+  grabberMotor.spinFor(forward, 500, msec, 40, velocityUnits::pct);
   grabberMotor.stop(coast);
-  liftMotor.spinFor(reverse, 200, degrees, false);
+  liftMotor.spinFor(reverse, 250, degrees, 80, velocityUnits::pct, false);
   chassis.drive(-12);
+  liftMotor.stop(coast);
   return true;
 }
 

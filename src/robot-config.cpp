@@ -348,10 +348,8 @@ void quickTestCode()
   printControllerScreen("Running test...");
   // Write test code here:
 
-
- // chassis.setHeading(90);
-  scorePreload(1);
-  scoreOneCup(1);
+  scorePreload(-1);
+  scoreOneCup(-1);
 
   double t2 = Brain.Timer.time(sec);
   char timeMsg[30];
