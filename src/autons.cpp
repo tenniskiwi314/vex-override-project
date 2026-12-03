@@ -36,7 +36,7 @@ bool scoreOneCup(int direction)
   if (direction == -1) chassis.turn(-33,8);
   else chassis.turn(35,8);
   chassis.drive(18);  
-  return true; // pause here to verify the angle and distance is correct.
+  //return true; // pause here to verify the angle and distance is correct.
 
   int  time_int=0;
   while(time_int < 2000)
@@ -63,7 +63,7 @@ bool scoreOneCup(int direction)
 
   if (direction == -1) chassis.turn(-172, 8); 
   else chassis.turn(170, 8);
-  return true;  //pause here to verify the angle and distance is correct.
+ // return true;  //pause here to verify the angle and distance is correct.
 
   chassis.drive(18, 6);
   liftMotor.spinFor(reverse,150, degrees, 40, velocityUnits::pct);
@@ -71,7 +71,7 @@ bool scoreOneCup(int direction)
   grabberMotor.spinFor(forward, 500, msec, 40, velocityUnits::pct);
   grabberMotor.stop(coast);
   liftMotor.spinFor(reverse, 250, degrees, 80, velocityUnits::pct, false);
-  chassis.drive(-12);
+  chassis.drive(-24, direction* 135, 1);
   liftMotor.stop(coast);
   return true;
 }
