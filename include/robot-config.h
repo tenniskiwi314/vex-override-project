@@ -2,7 +2,7 @@
 using namespace vex;
 
 // you can define multiple robots with different motor configs
-#define teamA_competition_bot 
+#define teamA_practice_bot 
 
 #define UNUSED_PORT -21
 
@@ -72,11 +72,11 @@ const int NUMBER_OF_MOTORS = 1;
 #endif
 
 #ifdef teamA_practice_bot
-const int LEFT_PORT1 = 20;
-const int LEFT_PORT2 = -10;
+const int LEFT_PORT1 = 16;
+const int LEFT_PORT2 = -17;
 const int LEFT_PORT3 = UNUSED_PORT;
-const int RIGHT_PORT1 = -2;
-const int RIGHT_PORT2 = 9;
+const int RIGHT_PORT1 = -18;
+const int RIGHT_PORT2 = 19;
 const int RIGHT_PORT3 = UNUSED_PORT;
 const float WHEEL_DIAMETER = 2.75;
 const float GEAR_RATIO = 0.75;
@@ -86,18 +86,18 @@ const bool LEFT_RIGHT_STICK_SWAP = false;
 const int TOP_SPEED = 100; // overall drive speed limit, set to 100 if no speed limit
 const int SPEED_HEIGHT_LIMIT = 60; // drive speed limit when lift is at max height, set to 100 if no speed reduction is needed
 
-const int INERTIAL_PORT = 14;
+const int INERTIAL_PORT = 20;
 const int INERTIAL_SCALE = 360;
 
-const int GRABBER_PORT = -11;
-const int GRABBER_SENSOR_PORT = 12;
+const int GRABBER_PORT = 5;
+const int GRABBER_SENSOR_PORT = UNUSED_PORT;
 
-const int LIFT_PORT1 = 19;
+const int LIFT_PORT1 = -10;
 const int LIFT_PORT2 = UNUSED_PORT;
-const int LIFT_SENSOR_PORT = -15;  
+const int LIFT_SENSOR_PORT = 9;  
 const float LIFT_MAX_HEIGHT = 900; // the max lift position, Set to 0 if lift position can not be correctly measured.
 
-const int ROLLER_PORT = 1;  
+const int ROLLER_PORT = 8;  
 const int OPTICAL_PORT = UNUSED_PORT;  
 
 const int NUMBER_OF_MOTORS = 7;

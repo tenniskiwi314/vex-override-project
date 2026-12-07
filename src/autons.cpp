@@ -91,6 +91,12 @@ void side_auton(){
   scoreOneCup(-1);
 }
 
+
+void skill()
+{
+}
+
+
 // The names of the autonomous routines to be displayed in the menu.
 char const * autonMenuText[] = {
   "Front",
@@ -114,17 +120,6 @@ void runAutonItem() {
   }
 }
 
-int skillStep = 0;  // Current step in the skill routine. if skillStep > 0, the robot is in skill mode.
-void run_skill_step() {
-  switch (skillStep) {
-    case 1:
-      // Add actions for the first skill step here.
-      break;
-    case 2:
-      // Add actions for the second skill step here.
-      break;
-  }
-}
 
 // ----------------------------------------------------------------------------
 //                 Menu display and other system functions
@@ -142,11 +137,6 @@ void autonomous(void) {
   endGameTimerEnabled = true;
 
   additionalSetupAuton();
-
-  if (skillStep > 0){ // in skill mode
-    skill();
-    return;
-  }
 
   // Runs the selected autonomous routine.
   runAutonItem();
@@ -182,12 +172,6 @@ void printMenuItem() {
   Brain.Screen.setCursor(2, 2);
   currentAutonSelection = currentAutonSelection % autonNum;
 
-  if (skillStep > 0)
-  {
-    Brain.Screen.print("skill");
-    printControllerScreen("skill");
-    return; // Skip printing the selected autonomous routine if in skill mode.
-  }
   // Prints the selected autonomous routine name.
   Brain.Screen.print("%s", autonMenuText[currentAutonSelection]);
   printControllerScreen(autonMenuText[currentAutonSelection]);
@@ -461,27 +445,12 @@ void autonTestButtonCheck()
   }
 }
 
-void skill()
-{
-  // sequence of actions for skill mode
-  while(controller1.ButtonX.pressing())  // if button X is held down, run the next skill step
-  {
-    run_skill_step();
-    skillStep++;
-  }
-}
-
-
 // Check the controller button press for autonomous testing.
 void registerAutonTestButtons()
 {
   if (!endGameTimerEnabled)
   {
     thread autonTestButtonThread = thread(autonTestButtonCheck);
-  }
-  if (skillStep > 0)
-  {
-    controller1.ButtonX.pressed(skill);
   }
 }
 

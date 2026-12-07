@@ -8,7 +8,6 @@ void front_auton();
 void side_auton();
 void skill();
 
-extern int skillStep;
 // ------------------------------------------------------------------------
 //               standard auton functions and variables
 // ------------------------------------------------------------------------
