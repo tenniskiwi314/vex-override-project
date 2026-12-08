@@ -245,36 +245,23 @@ void autoGrab() {
 // single press to open grabber, hold to close grabber
 // todo: write comments to better understand the logic
 void buttonL1Function() {
-  //open the claw
-  grabberMotor.spin(forward, 8, volt);
-  wait(200, msec);
-  grabberMotor.stop(coast);
-  //make the motor spin
-  wait(400, msec);  
-  if (!controller1.ButtonL1.pressing()) {
-    //if the button is not being pressed
-    if (!liftAtMin())
-    {
-      liftMotor.spin(reverse, 6, volt);
-      wait(200, msec);
-      liftMotor.stop(coast);
-      //always return to minimum height
-    }
-    return;  
-  }
-  
   while(controller1.ButtonL1.pressing()) {
-    if (cupDetected())
-    {
-      autoGrab();
-      return;
+    //if both pressed, reverse spin to let go
+    if (controller1.ButtonR2.pressing()) {
+      grabberMotor.spin(reverse, 1, volt);
+      wait(20, msec);
+      }
+      //grab it quickly
+    else  {
+      grabberMotor.spin(forward, 10, volt);
+      wait(20, msec);
+      }
+      
+      //if none pressed, spin slowly to keep the pin
     }
-    wait(20, msec);
-  }
-  grabberMotor.setTimeout(1500, msec);
-  grabberMotor.spinFor(-75, degrees, 30, velocityUnits::pct);
-  grabberMotor.stop(hold);
-}
+    grabberMotor.spin(forward, 1, volt);      
+    }
+
 
 //Kevin's function for roller motor 10/15/26
 void buttonR1Function() {
@@ -295,6 +282,12 @@ void buttonL2Function() {
     wait(20, msec);
   }
   liftMotor.stop(hold);
+  if(liftAtMin())     {
+    grabberMotor.stop(coast);
+    liftMotor.stop(coast);
+  }
+
+
 }
 
 
