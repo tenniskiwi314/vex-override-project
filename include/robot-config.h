@@ -2,7 +2,7 @@
 using namespace vex;
 
 // you can define multiple robots with different motor configs
-#define teamA_practice_bot 
+#define teamA_competition_bot 
 
 #define UNUSED_PORT -21
 
@@ -24,8 +24,8 @@ const int SPEED_HEIGHT_LIMIT = 60; // drive speed limit when lift is at max heig
 const int INERTIAL_PORT = 4;
 const int INERTIAL_SCALE = 357;
 
-const int GRABBER_PORT = -13;
-const int GRABBER_SENSOR_PORT = 15;
+const int GRABBER_PORT = 13;
+const int GRABBER_SENSOR_PORT = UNUSED_PORT;
 
 const int LIFT_PORT1 = -6;
 const int LIFT_PORT2 = 5;
