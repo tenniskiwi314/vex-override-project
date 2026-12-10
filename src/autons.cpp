@@ -9,8 +9,8 @@ void scorePreload(int direction)
   chassis.setHeading(0);
   float rotdeg = 200.; 
   //clamp onto the preload
-  grabberMotor.spinFor(reverse, 400, msec, 40, velocityUnits::pct);
-  grabberMotor.stop(hold);
+  //grabberMotor.spinFor(reverse, 400, msec, 40, velocityUnits::pct);
+  //grabberMotor.stop(hold);
   //lifts the preload off of the ground
   liftMotor.setVelocity(50, percent);
   liftMotor.spinFor(forward, rotdeg, degrees, false);
@@ -18,15 +18,22 @@ void scorePreload(int direction)
   rollerMotor.setVelocity(40, percent);
   rollerMotor.spinFor(1.5, sec);
   //drives forward by one square and then turn
-  chassis.drive(15, 8);
+  chassis.drive(14, 8);
   chassis.turn(direction * 90, 8);
   chassis.drive(15, 6);
+  chassis.drive(-1, 5);
   //releases the preload
-  grabberMotor.spinFor(forward, 500, msec, 40, velocityUnits::pct);
-  grabberMotor.stop(hold);
+  liftMotor.spin(reverse, 5, volt);
+  wait(500, msec);
+  liftMotor.stop(coast);
+  wait(500, msec);
+  //grabberMotor.spinFor(reverse, 0.5, sec, 40, velocityUnits::pct);
+  //grabberMotor.stop(hold);
   //drives backward
-  chassis.drive(-12);
-  liftMotor.spinFor(reverse, rotdeg, degrees, false);
+  grabberMotor.spin(reverse, 5, volt);
+  chassis.drive(-12, 3);
+  grabberMotor.stop(coast);
+  //liftMotor.spinFor(reverse, rotdeg, degrees, false);
 }
 
 // todo: write comments below
@@ -83,12 +90,12 @@ bool scoreOneCup(int direction)
 // todo: further fine tune the parameter to make the auton more reliable
 void front_auton(){
   scorePreload(1);
-  scoreOneCup(1);
+  //scoreOneCup(1);
 }
 
 void side_auton(){
   scorePreload(-1);
-  scoreOneCup(-1);
+  //scoreOneCup(-1);
 }
 
 
