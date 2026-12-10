@@ -17,23 +17,20 @@ void scorePreload(int direction)
   //turns the toggle
   rollerMotor.setVelocity(40, percent);
   rollerMotor.spinFor(1.5, sec);
+
   //drives forward by one square and then turn
   chassis.drive(14, 8);
   chassis.turn(direction * 90, 8);
-  chassis.drive(15, 6);
-  chassis.drive(-1, 5);
+  chassis.drive(14, 6);
   //releases the preload
   liftMotor.spin(reverse, 5, volt);
   wait(500, msec);
   liftMotor.stop(coast);
   wait(500, msec);
-  //grabberMotor.spinFor(reverse, 0.5, sec, 40, velocityUnits::pct);
-  //grabberMotor.stop(hold);
   //drives backward
-  grabberMotor.spin(reverse, 5, volt);
+  grabberMotor.spin(reverse, 3, volt);
   chassis.drive(-12, 3);
   grabberMotor.stop(coast);
-  //liftMotor.spinFor(reverse, rotdeg, degrees, false);
 }
 
 // todo: write comments below

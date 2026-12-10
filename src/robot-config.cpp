@@ -342,7 +342,6 @@ void quickTestCode()
   // Write test code here:
 
   scorePreload(-1);
-  scoreOneCup(-1);
 
   double t2 = Brain.Timer.time(sec);
   char timeMsg[30];
