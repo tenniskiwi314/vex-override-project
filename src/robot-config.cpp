@@ -248,7 +248,7 @@ void buttonL1Function() {
   while(controller1.ButtonL1.pressing()) {
     //if both pressed, reverse spin to let go
     if (controller1.ButtonR2.pressing()) {
-      grabberMotor.spin(reverse, 1, volt);
+      grabberMotor.spin(reverse, 3, volt);
       wait(20, msec);
       }
       //grab it quickly
@@ -257,10 +257,10 @@ void buttonL1Function() {
       wait(20, msec);
       }
       
-      //if none pressed, spin slowly to keep the pin
-    }
-    grabberMotor.spin(forward, 1, volt);      
-    }
+  }
+  //if none pressed, spin slowly to keep the pin
+  grabberMotor.spin(forward, 2, volt);
+}
 
 
 //Kevin's function for roller motor 10/15/26

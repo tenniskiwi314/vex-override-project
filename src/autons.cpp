@@ -95,7 +95,7 @@ void side_auton(){
   //scoreOneCup(-1);
 }
 
-
+// todo: write 1 minute auton
 void skill()
 {
 }
