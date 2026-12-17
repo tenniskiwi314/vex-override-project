@@ -253,7 +253,7 @@ void buttonL1Function() {
       }
       //grab it quickly
     else  {
-      grabberMotor.spin(forward, 10, volt);
+      grabberMotor.spin(forward, 12, volt);
       wait(20, msec);
       }
       
@@ -341,7 +341,9 @@ void quickTestCode()
   printControllerScreen("Running test...");
   // Write test code here:
 
-  scorePreload(-1);
+  //scorePreload(-1);
+  chassis.setHeading(90);
+  scoreOneCup(1);
 
   double t2 = Brain.Timer.time(sec);
   char timeMsg[30];

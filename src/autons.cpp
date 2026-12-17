@@ -28,56 +28,47 @@ void scorePreload(int direction)
   liftMotor.stop(coast);
   wait(500, msec);
   //drives backward
-  grabberMotor.spin(reverse, 3, volt);
+  grabberMotor.spin(reverse, 5, volt);
   chassis.drive(-12, 3);
   grabberMotor.stop(coast);
 }
 
 // todo: write comments below
 // todo: complete scoring step
-bool scoreOneCup(int direction)
+void scoreOneCup(int direction)
 {
-  if (direction == -1) chassis.turn(-33,8);
+  if (direction == -1) chassis.turn(-36,8);
   else chassis.turn(35,8);
-  chassis.drive(18);  
+  grabberMotor.spin(forward, 12, volt);
+  chassis.drive(24, 4);  
+  wait(500, msec);
   //return true; // pause here to verify the angle and distance is correct.
 
-  int  time_int=0;
-  while(time_int < 2000)
-  {
-    chassis.driveWithVoltage(2.5, 2.5);
-    float gameObjectDistance = grabberSensor.objectDistance(inches);
-    if (gameObjectDistance < 4.5)
-    {
-      chassis.driveWithVoltage(0, 0);
-      grabberMotor.spinFor(reverse, 500, msec, 30, velocityUnits::pct);
-      grabberMotor.stop(hold);
-      liftMotor.spinFor(forward, 400, degrees, 40, velocityUnits::pct, false);
-      wait(200, msec);
-      break;
-    }
-    wait(10, msec);
-    time_int=time_int+10;
-  }
-
-  if (time_int >= 2000)
-  {
-    return false;  // failed to detect the cup, return false
-  }
-
-  if (direction == -1) chassis.turn(-172, 8); 
+  liftMotor.spinFor(forward, 400, degrees, 40, velocityUnits::pct);
+  if (direction == -1) chassis.turn(-165, 8); 
   else chassis.turn(170, 8);
+  chassis.drive(17, 6);
+  grabberMotor.stop(hold);
+  liftMotor.spin(reverse, 5, volt);
+  wait(500, msec);
+  liftMotor.stop(coast);
+  wait(500, msec);
+  //drives backward
+  grabberMotor.spin(reverse, 3, volt);
+  chassis.drive(-12, 3);
+  grabberMotor.stop(coast);
+
  // return true;  //pause here to verify the angle and distance is correct.
 
-  chassis.drive(18, 6);
+ /* chassis.drive(18, 6);
   liftMotor.spinFor(reverse,150, degrees, 40, velocityUnits::pct);
   liftMotor.stop(coast);
   grabberMotor.spinFor(forward, 500, msec, 40, velocityUnits::pct);
   grabberMotor.stop(coast);
   liftMotor.spinFor(reverse, 250, degrees, 80, velocityUnits::pct, false);
   chassis.drive(-24, direction* 135, 1);
-  liftMotor.stop(coast);
-  return true;
+ */ liftMotor.stop(coast);
+  //return true;
 }
 
 // ----------------------------------------------------------------------------
@@ -87,12 +78,13 @@ bool scoreOneCup(int direction)
 // todo: further fine tune the parameter to make the auton more reliable
 void front_auton(){
   scorePreload(1);
-  //scoreOneCup(1);
+
+  scoreOneCup(1);
 }
 
 void side_auton(){
   scorePreload(-1);
-  //scoreOneCup(-1);
+  scoreOneCup(-1);
 }
 
 // todo: write 1 minute auton

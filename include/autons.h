@@ -1,7 +1,7 @@
 #pragma once
 #include "rgb-template/drivetrain.h"
 void scorePreload(int direction);
-bool scoreOneCup(int direction);
+void scoreOneCup(int direction);
 
 
 void front_auton();
