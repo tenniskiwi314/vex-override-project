@@ -39,17 +39,24 @@ void scoreOneCup(int direction)
 {
   if (direction == -1) chassis.turn(-36,8);
   else chassis.turn(35,8);
+  //this is to make sure it works in front AND side; there is a bit of asymmetry
   grabberMotor.spin(forward, 12, volt);
   chassis.drive(24, 4);  
+  //drive and spin at the same time to get the second cup+pin
   wait(500, msec);
+  //give it time so that it doesn't turn immediately and knock away the pin before it's stable
   //return true; // pause here to verify the angle and distance is correct.
 
   liftMotor.spinFor(forward, 400, degrees, 40, velocityUnits::pct);
+  //lift the cup+pin into the air
   if (direction == -1) chassis.turn(-165, 8); 
   else chassis.turn(170, 8);
+  //same as before, this turn fixes the asymmetry between front and side
   chassis.drive(17, 6);
+  //drive towards the goal
   grabberMotor.stop(hold);
   liftMotor.spin(reverse, 5, volt);
+  //drop the cup+pin onto the goal
   wait(500, msec);
   liftMotor.stop(coast);
   wait(500, msec);
@@ -57,6 +64,7 @@ void scoreOneCup(int direction)
   grabberMotor.spin(reverse, 3, volt);
   chassis.drive(-12, 3);
   grabberMotor.stop(coast);
+  //end of auton
 
  // return true;  //pause here to verify the angle and distance is correct.
 
