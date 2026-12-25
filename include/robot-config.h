@@ -25,7 +25,6 @@ const int INERTIAL_PORT = 4;
 const int INERTIAL_SCALE = 357;
 
 const int GRABBER_PORT = 13;
-const int GRABBER_SENSOR_PORT = UNUSED_PORT;
 
 const int LIFT_PORT1 = -6;
 const int LIFT_PORT2 = 5;
@@ -34,6 +33,8 @@ const float LIFT_MAX_HEIGHT = 940; // the max lift position, Set to 0 if lift po
 
 const int ROLLER_PORT = 11;  
 const int OPTICAL_PORT = UNUSED_PORT;  
+
+const int DISTANCE_SENSOR_PORT = UNUSED_PORT;  
 
 const int NUMBER_OF_MOTORS = 8;
 
@@ -90,7 +91,6 @@ const int INERTIAL_PORT = 20;
 const int INERTIAL_SCALE = 360;
 
 const int GRABBER_PORT = 5;
-const int GRABBER_SENSOR_PORT = UNUSED_PORT;
 
 const int LIFT_PORT1 = -10;
 const int LIFT_PORT2 = UNUSED_PORT;
@@ -100,7 +100,9 @@ const float LIFT_MAX_HEIGHT = 900; // the max lift position, Set to 0 if lift po
 const int ROLLER_PORT = 8;  
 const int OPTICAL_PORT = UNUSED_PORT;  
 
-const int NUMBER_OF_MOTORS = 7;
+const int DISTANCE_SENSOR_PORT = UNUSED_PORT;  
+
+const int NUMBER_OF_MOTORS = 8;
 
 #endif
 
@@ -110,7 +112,7 @@ const int NUMBER_OF_MOTORS = 7;
 extern motor_group liftMotor;
 extern motor grabberMotor;
 extern motor rollerMotor;
-extern distance grabberSensor;
+extern distance distanceSensor;
 
 float speedLimitWithHeight();
 float getLiftPosition(bool printPosition = false);

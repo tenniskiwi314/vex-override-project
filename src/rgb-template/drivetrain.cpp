@@ -68,19 +68,6 @@ float Drivetrain::getRightPosition() {
   return rightDrive.position(deg) / 360.0 * gearRatio * M_PI * wheelDiameter;
 }
 
-void Drivetrain::setDistanceSensors(int direction, distance distSensor, float denoise) {
- 
-  if (!distSensor.installed())
-  {
-    printControllerScreen("distance sensor failure", true);
-    return;
-  }
-  if (direction == 1) this-> frontSensor = distSensor;
-  if (direction == 3) this->backSensor = distSensor;
-  this->denoise = denoise;
- 
-}
-
 void Drivetrain::setArcadeConstants(float kBrake, float kTurnBias, float kTurnDampingFactor)//in config.cpp
 {
   this->kBrake = kBrake;
@@ -104,6 +91,19 @@ float Drivetrain::getHeading() {
 void Drivetrain::driveWithVoltage(float leftVoltage, float rightVoltage) {
   leftDrive.spin(fwd, leftVoltage, volt);
   rightDrive.spin(fwd, rightVoltage, volt);
+}
+
+void Drivetrain::driveWithVoltage(float leftVoltage, float rightVoltage, float heading, int timeOut) {
+  int timeElapsed = 0;
+  while (timeElapsed < timeOut && !drivetrainNeedsStopped) {
+   float headingError = normalize180(normalize360(heading) - chassis.getHeading()); 
+    float headingCorrection = headingError * headingKp;
+    driveWithVoltage(leftVoltage  + headingCorrection, rightVoltage - headingCorrection);
+    wait(10, msec);
+    timeElapsed += 10;
+  }
+  this->stop(hold);
+  drivetrainNeedsStopped = false;
 }
 
 void Drivetrain::turn(float heading) {
@@ -168,16 +168,7 @@ void Drivetrain::drive(float distance, float heading, float earlyExitFactor)
   drive(distance, driveMaxVoltage, heading, headingMaxVoltage, earlyExitFactor);
 }
 
-void Drivetrain::drive(float distance, float heading, float earlyExitFactor, bool distanceSensing) {
-  drive(distance, driveMaxVoltage, heading, headingMaxVoltage, earlyExitFactor, distanceSensing);
-}
-
 void Drivetrain::drive(float distance, float driveMaxVoltage, float heading, float headingMaxVoltage,  float earlyExitFactor)
-{
-  drive(distance, driveMaxVoltage, heading, headingMaxVoltage, earlyExitFactor, false);
-}
-
-void Drivetrain::drive(float distance, float driveMaxVoltage, float heading, float headingMaxVoltage,  float earlyExitFactor, bool distanceSensing)
 {
   if (earlyExitFactor > 10) earlyExitFactor = 10;
   if (earlyExitFactor < 1) earlyExitFactor = 1;
@@ -186,54 +177,12 @@ void Drivetrain::drive(float distance, float driveMaxVoltage, float heading, flo
   PID headingPID(headingKp, headingKd);//different than turnpid
   float startAveragePosition = (getLeftPosition() + getRightPosition()) / 2.0;
   float averagePosition = startAveragePosition;//get first position
-  float objectDistance = 0, prevObjectDistance = 0;
 
-  // if distance is positive, drive forward use front sensor; if negative, drive back use back sensor
-  if (distanceSensing)
-  {
-    if (distance > 0 && frontSensor.installed()){
-      prevObjectDistance = frontSensor.objectDistance(inches);
-    }
-    else if (distance < 0 && backSensor.installed()){
-      prevObjectDistance = -1 * backSensor.objectDistance(inches);
-    }
-    else {
-      printControllerScreen("distance sensor failure", true);
-      wait(2, seconds);
-      return;
-    }
-    
-  }
   while (drivePID.isDone() == false && !drivetrainNeedsStopped) {
     averagePosition = (getLeftPosition() + getRightPosition()) / 2.0;
-    objectDistance = prevObjectDistance;
-    if (distanceSensing)
-    {
-      if (distance > 0 && frontSensor.installed())
-        objectDistance = frontSensor.objectDistance(inches);
-      else if (backSensor.installed())
-        objectDistance = -1 * backSensor.objectDistance(inches);
-      if (objectDistance == 0 || fabs(objectDistance) > 144) 
-      {
-        // invalid reading: stop driving
-        objectDistance = distance;
-      }
-      else 
-      {// Low-pass filtered distance reading to smooth data
-        objectDistance = (1 - denoise) * objectDistance + denoise* prevObjectDistance;
-      }
-      prevObjectDistance = objectDistance;
-
-    }
     float driveError;
-    if (!distanceSensing)
-    {
-      driveError = distance - (averagePosition - startAveragePosition);//use motor encoder for error
-    }
-    else
-    {
-      driveError = objectDistance - distance; // use distance sensor reading for error
-    } 
+    driveError = distance - (averagePosition - startAveragePosition);//use motor encoder for error
+
     float headingError = normalize180(targetHeading - getHeading());//get heading error
     float driveOutput = drivePID.update(driveError);//do calculations
     float headingOutput = headingPID.update(headingError);
@@ -250,6 +199,85 @@ void Drivetrain::drive(float distance, float driveMaxVoltage, float heading, flo
     leftDrive.stop(hold);
     rightDrive.stop(hold);
   }
+}
+
+void Drivetrain::drive(float targetDistance, float heading, float earlyExitFactor, distance& sensor, int sensorLocation) {
+  drive(targetDistance, driveMaxVoltage, heading, headingMaxVoltage, earlyExitFactor, sensor, sensorLocation);
+}
+
+void Drivetrain::drive(float targetDistance, float driveMaxVoltage, float heading, float headingMaxVoltage,  float earlyExitFactor, distance& sensor, int sensorLocation)
+{
+  if (earlyExitFactor > 10) earlyExitFactor = 10;
+  if (earlyExitFactor < 1) earlyExitFactor = 1;
+  targetHeading = normalize360(heading);
+  PID drivePID(driveKp, driveKi, driveKd, driveStarti, driveSettleError * earlyExitFactor, driveSettleTime/earlyExitFactor, driveTimeout);
+  PID headingPID(headingKp, headingKd);//different than turnpid
+  float objectDistance = 0, prevObjectDistance = 0;
+  if (! sensor.installed()){
+    printControllerScreen("distance sensor failure", true);
+    wait(2, seconds);
+    return;
+  }
+  prevObjectDistance = sensor.objectDistance(inches);
+  if (targetDistance < 0) prevObjectDistance = -1*prevObjectDistance;
+    
+  while (drivePID.isDone() == false && !drivetrainNeedsStopped) {
+    float headingError = normalize180(targetHeading - getHeading());//get heading error
+    objectDistance = sensor.objectDistance(inches);
+    if (targetDistance < 0) objectDistance = -1 * objectDistance;
+    
+    objectDistance = objectDistance * cos(headingError/ 180 * M_PI);
+    // Low-pass filtered distance reading to smooth data
+    objectDistance = (1 - denoise) * objectDistance + denoise* prevObjectDistance;
+    prevObjectDistance = objectDistance;
+
+    float driveError = (objectDistance - targetDistance) * sensorLocation; 
+    float driveOutput = drivePID.update(driveError);
+    float headingOutput = headingPID.update(headingError);
+
+    driveOutput = threshold(driveOutput, -driveMaxVoltage, driveMaxVoltage);//sets voltage for drive and turn
+    headingOutput = threshold(headingOutput, -headingMaxVoltage, headingMaxVoltage);
+
+    driveWithVoltage(driveOutput + headingOutput, driveOutput - headingOutput);//actully drives the curve
+    wait(10, msec);
+  }
+  
+  if (earlyExitFactor == 1)
+  {
+    leftDrive.stop(hold);
+    rightDrive.stop(hold);
+  }
+}
+
+
+int Drivetrain::driveThread(void* params)
+{
+    DriveThreadParams* p =
+        static_cast<DriveThreadParams*>(params);
+
+    Drivetrain* dt = p->drivetrain;
+
+    float leftVoltage = p->leftVoltage;
+    float rightVoltage = p->rightVoltage;
+    float heading = p->heading;
+    int timeOut = p->timeOut;
+
+    dt->driveWithVoltage(leftVoltage, rightVoltage, heading,
+              timeOut);
+    delete p;
+    return 0;
+}
+
+void Drivetrain::driveInBackground(float leftVoltage, float rightVoltage, float heading,  int timeOut)
+{
+  DriveThreadParams* params = new DriveThreadParams{
+        this,
+        leftVoltage,
+        rightVoltage,
+        heading,
+        timeOut,
+    };
+  thread drivePIDThread(driveThread, params);
 }
 
 void Drivetrain::stop(vex::brakeType mode) {
@@ -300,11 +328,19 @@ void Drivetrain::controlArcade(int y, int x) {//need update
   else {
     if (drivetrainNeedsStopped) {
       if (stopMode != hold) {
-        leftDrive.resetPosition();
-        rightDrive.resetPosition();
-        wait(20, msec);
-        leftDrive.spin(fwd, -leftDrive.position(rev) * kBrake, volt);
-        rightDrive.spin(fwd, -rightDrive.position(rev) * kBrake, volt);
+        if (kBrake == 0) {
+          leftDrive.stop(coast);
+          rightDrive.stop(coast);
+        }
+        else
+        {
+          // run active brake
+          leftDrive.resetPosition();
+          rightDrive.resetPosition();
+          wait(20, msec);
+          leftDrive.spin(fwd, -leftDrive.position(rev) * kBrake, volt);
+          rightDrive.spin(fwd, -rightDrive.position(rev) * kBrake, volt);
+        }
       } else {
         leftDrive.stop(hold);
         rightDrive.stop(hold);

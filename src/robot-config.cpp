@@ -102,7 +102,6 @@ void usercontrol(void) {
 //        Other subsystems: motors, & sensors
 // ------------------------------------------------------------------------
 motor grabberMotor = motor(numberToPort(GRABBER_PORT), ratio18_1, port_reverse(GRABBER_PORT));
-distance grabberSensor = distance(numberToPort(GRABBER_SENSOR_PORT));
 
 motor liftMotor1 = motor(numberToPort(LIFT_PORT1), ratio18_1, port_reverse(LIFT_PORT1));
 motor liftMotor2 = motor(numberToPort(LIFT_PORT2), ratio18_1, port_reverse(LIFT_PORT2));
@@ -111,6 +110,8 @@ rotation liftSensor = rotation(numberToPort(LIFT_SENSOR_PORT), port_reverse(LIFT
 
 motor rollerMotor = motor(numberToPort(ROLLER_PORT), ratio18_1, port_reverse(ROLLER_PORT));
 optical rollerOptical = optical(numberToPort(OPTICAL_PORT));
+distance distanceSensor = distance(numberToPort(DISTANCE_SENSOR_PORT));
+
 
 // ------------------------------------------------------------------------
 //        initialization functions
@@ -132,8 +133,7 @@ void setChassisDefaults()
   // Set drivetrain parameters if needed: state of drivetrain, defult wheel parameter, pid parameters, etc.
   chassis.setWheelSettings(WHEEL_DIAMETER, GEAR_RATIO);
   chassis.setArcadeConstants(0.5, 0.5, 0.95);
- // chassis.setDistanceSensors(1, distance(numberToPort(FRONT_DISTANCE_PORT)));
- // chassis.setDistanceSensors(3, distance(numberToPort(BACK_DISTANCE_PORT)));
+
   liftMotor.setPosition(0, degrees);
   if (liftSensor.installed()) {
     liftSensor.setPosition(0, degrees);
@@ -220,27 +220,6 @@ void buttonDownFunction() {
   getLiftPosition(true);
 }
 
-bool cupDetected() {
-  if (controller1.ButtonR2.pressing()) return false; // manual override
-  if (!grabberSensor.installed()) return false;
-  float gameObjectDistance = grabberSensor.objectDistance(inches);
-  if (gameObjectDistance > 5) return false;
-  
-  return true;
-}
-
-// todo: further fine tune the auto grab sequence
-void autoGrab() {
-  controller1.rumble("-");
-  drive_mode=-1;
-  chassis.driveWithVoltage(0, 0);
-  grabberMotor.spinFor(reverse, 500, msec, 30, velocityUnits::pct);
-  grabberMotor.stop(hold);
-  liftMotor.setVelocity(100, percent);
-  liftMotor.spinFor(forward, 80, degrees);
-  drive_mode=DRIVE_MODE;
-}
-
 //Kevin's function for grabber motor 10/15/26
 // single press to open grabber, hold to close grabber
 // todo: write comments to better understand the logic
@@ -249,17 +228,22 @@ void buttonL1Function() {
     //if both pressed, reverse spin to let go
     if (controller1.ButtonR2.pressing()) {
       grabberMotor.spin(reverse, 3, volt);
-      wait(20, msec);
       }
       //grab it quickly
     else  {
       grabberMotor.spin(forward, 12, volt);
-      wait(20, msec);
       }
-      
+    wait(20, msec);  
   }
-  //if none pressed, spin slowly to keep the pin
-  grabberMotor.spin(forward, 2, volt);
+  //if L1 is release, spin slowly to keep the pin
+  grabberMotor.spin(forward, 3, volt);
+
+  //if R2 is pressed,  stop the motor to prevent over-heating 
+  if (controller1.ButtonR2.pressing()) 
+  {
+    wait(50, msec);
+    grabberMotor.stop(coast);
+  }
 }
 
 

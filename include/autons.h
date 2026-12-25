@@ -3,7 +3,6 @@
 void scorePreload(int direction);
 void scoreOneCup(int direction);
 
-
 void front_auton();
 void side_auton();
 void skill();

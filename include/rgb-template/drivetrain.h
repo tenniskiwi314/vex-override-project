@@ -17,6 +17,7 @@ private:
   // The gear ratio of the drivetrain. motor/wheel ratio.
   float gearRatio = 0.75;
 
+
   // max voltages for driving, turning, and heading correction.
   float driveMaxVoltage = 10, headingMaxVoltage = 6, turnMaxVoltage = 10;
 
@@ -27,13 +28,13 @@ private:
   float turnSettleError = 2, turnSettleTime = 300, turnTimeout = 2000;
 
   // PID constants for driving.
-  float driveKp = 2, driveKi = 0, driveKd = 10, driveStarti = 0;
+  float driveKp = 1.5, driveKi = 0, driveKd = 10, driveStarti = 0;
 
   // drive exit conditions.
   float driveSettleError = 1, driveSettleTime = 300, driveTimeout = 3000;
 
   // PID constants for maintaining heading while driving.
-  float headingKp = 0.5, headingKd = 1;
+  float headingKp = 0.4, headingKd = 1;
 
   // Constants for arcade drive.
   float kBrake = 0.5, kTurnBias = 0.5, kTurnDampingFactor = 0.85;
@@ -48,31 +49,38 @@ private:
   float gyro_scale = 360;
 
   // Denoise factor for distance sensors
-  float denoise = 0.4;
-
-  // The target heading of the robot.
-  float targetHeading;
+  float denoise = 0.1;
 
   // Gets the position of the left side of the drivetrain in inches.
   float getLeftPosition();
   // Gets the position of the right side of the drivetrain in inches.
   float getRightPosition();
 
+  thread* drivePIDThread = nullptr;
+  static int driveThread(void* params);
+  struct DriveThreadParams {
+    Drivetrain* drivetrain;
+    float leftVoltage;
+    float rightVoltage;
+    float heading;
+    int timeOut;
+};
 public: 
   // The inertial sensor.
   inertial inertialSensor;
 
   // optional: use distance sensors for driving API
-  distance frontSensor = distance(-1); 
-  distance backSensor = distance(-1);  
+  distance sideSensor = distance(20); 
 
   // The constructor for the Drive class.
   Drivetrain(motor_group leftDrive, motor_group rightDrive, inertial inertialSensor);
 
   // Sets the current heading of the robot.
   void setHeading(float orientationDeg);
+  
   // Drives the robot with a specific voltage for each side of the drivetrain.
   void driveWithVoltage(float leftVoltage, float rightVoltage);
+  void driveWithVoltage(float leftVoltage, float rightVoltage, float heading, int timeOut); 
 
   // Turns the robot to a specific heading.
   void turn(float heading);
@@ -89,17 +97,21 @@ public:
   void drive(float distance, float driveMaxVoltage);
   // earlyExitFactor for motion chaining: nonstopping if greater than 1. Maxium is 10.
   void drive(float distance, float heading, float earlyExitFactor);
-  // distance > 0: front sensor, distance < 0: back sensor
-  void drive(float distance, float heading, float earlyExitFactor, bool distanceSensing); 
   // Curve drive with max voltage and heading correction
+
   void drive(float distance, float driveMaxVoltage, float heading, float headingMaxVoltage,  float earlyExitFactor);
-  void drive(float distance, float driveMaxVoltage, float heading, float headingMaxVoltage,  float earlyExitFactor, bool distanceSensing);
+  void drive(float targetDistance, float heading, float earlyExitFactor, distance& sensor, int sensorLocation);
+  void drive(float targetDistance, float driveMaxVoltage, float heading, float headingMaxVoltage,  float earlyExitFactor, distance& sensor, int sensorLocation);
+
+  void driveInBackground(float leftVoltage, float rightVoltage, float heading, int timeOut);
 
     // Stops the drivetrain.
   void stop(vex::brakeType mode);
 
   // Gets the current heading of the robot.
   float getHeading();
+  // The target heading of the robot.
+  float targetHeading;
 
   // A flag to indicate if the drivetrain needs to be stopped.
   bool drivetrainNeedsStopped = false;
@@ -129,9 +141,6 @@ public:
 
   // Sets the gyro scale factor
   void setGyroScale(float gyroScale);
-
-  // Sets distance sensors
-  void setDistanceSensors(int direction, distance distSensor, float denoise = 0.4);
 
   void controlMecanum(int x, int y, int acc, int steer, motor DriveLF, motor DriveLR, motor DriveRF, motor DriveRB);
 
